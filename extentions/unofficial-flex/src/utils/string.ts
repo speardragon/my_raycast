@@ -1,5 +1,4 @@
-const WORK_HOURS_PER_DAY = 8;
-const HOURS_TO_MINUTES = 60;
+import { getWorkHoursPerDay, HOURS_TO_MINUTES } from "../constants";
 
 export const minutesToHourString = (minutes: number): string => {
   const hours = Math.floor(minutes / HOURS_TO_MINUTES) + (minutes < 0 ? 1 : 0);
@@ -17,14 +16,15 @@ export const minutesToHourString = (minutes: number): string => {
 };
 
 /**
- * 8시간을 1일로 치환
+ * 설정된 근무 시간을 1일로 치환
  * 나머지는 시간, 분으로 표시
  * 일, 시간, 분이 0일 경우 표시하지 않음
  */
 
 export const minutesToDayString = (minutes: number): string => {
-  const days = Math.floor(minutes / (HOURS_TO_MINUTES * WORK_HOURS_PER_DAY));
-  const remainingMinutes = minutes % (HOURS_TO_MINUTES * WORK_HOURS_PER_DAY);
+  const workHoursPerDay = getWorkHoursPerDay();
+  const days = Math.floor(minutes / (HOURS_TO_MINUTES * workHoursPerDay));
+  const remainingMinutes = minutes % (HOURS_TO_MINUTES * workHoursPerDay);
   const hours = Math.floor(remainingMinutes / HOURS_TO_MINUTES);
   const finalMinutes = remainingMinutes % HOURS_TO_MINUTES;
 

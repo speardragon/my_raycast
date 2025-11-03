@@ -1,11 +1,18 @@
 import { Icon, MenuBarExtra } from "@raycast/api";
+import { useEffect } from "react";
 import useGetCurrentStatus from "./hooks/useGetCurrentStatus";
 import { minutesToHourString } from "./utils/string";
 import { RealtimeStatus } from "./types/currentStatus";
 import { seoulDayjs } from "./utils/dayjs.timezone";
+import { checkAndClearCacheOnPreferenceChange } from "./constants";
 
 export default function Command() {
   const currentStatus = useGetCurrentStatus();
+
+  // 설정 변경 시 캐시 초기화
+  useEffect(() => {
+    checkAndClearCacheOnPreferenceChange();
+  }, []);
 
   const error = currentStatus.error;
   if (error) {

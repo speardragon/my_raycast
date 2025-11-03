@@ -29,6 +29,14 @@
       "description": "Enter your User ID",
       "type": "textfield",
       "required": true
+    },
+    {
+      "name": "workHoursPerDay",
+      "title": "Work Hours Per Day",
+      "description": "하루 근무 시간을 입력하세요 (기본값: 8시간)",
+      "type": "textfield",
+      "default": "8",
+      "required": false
     }
   ],
   "dependencies": {

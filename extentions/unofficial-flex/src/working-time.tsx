@@ -1,4 +1,5 @@
 import { Action, ActionPanel, Color, Form, Icon, List } from "@raycast/api";
+import { useEffect } from "react";
 
 import useGetCurrentStatus from "./hooks/useGetCurrentStatus";
 import useGetDateAttribute from "./hooks/useGetDateAttribute";
@@ -14,6 +15,7 @@ import { getNotPassedTimeOffDays, calculateWorkingPeriod } from "./utils/calcula
 import useGetIsValidCookie from "./hooks/useGetIsValidCookie";
 import { AuthError } from "./errors/AuthError";
 import { COOKIE_KEY, setCookie } from "./utils/cookie";
+import { checkAndClearCacheOnPreferenceChange, getWorkHoursPerDay, HOURS_TO_MINUTES } from "./constants";
 
 const ScheduleSummary = () => {
   const scheduleSummary = useGetScheduleSummary();
@@ -50,10 +52,10 @@ const ScheduleSummary = () => {
   );
 
   const 이번달_근무시간_minutes = scheduleSummary.data!.result.totalRecognizedWorkingMinutes;
-  const 이번달_해야하는_근무시간_minutes = 8 * 60 * 이번달_근무일.전체;
+  const 이번달_해야하는_근무시간_minutes = getWorkHoursPerDay() * HOURS_TO_MINUTES * 이번달_근무일.전체;
   const 이번달_남은_최소_근무시간_minutes = Math.max(이번달_해야하는_근무시간_minutes - 이번달_근무시간_minutes, 0);
 
-  const 오차시간 = 이번달_근무일.남은_연차제외 * 8 * 60 - 이번달_남은_최소_근무시간_minutes;
+  const 오차시간 = 이번달_근무일.남은_연차제외 * getWorkHoursPerDay() * HOURS_TO_MINUTES - 이번달_남은_최소_근무시간_minutes;
 
   return (
     <>
@@ -244,6 +246,11 @@ export default function Command() {
 
   const { isLoading, error, revalidate } = useGetIsValidCookie();
 
+  // 설정 변경 시 캐시 초기화
+  useEffect(() => {
+    checkAndClearCacheOnPreferenceChange();
+  }, []);
+
   if (error instanceof AuthError) {
     return (
       <Form
@@ -253,7 +260,6 @@ export default function Command() {
             <Action.SubmitForm
               title="Save Cookie"
               onSubmit={async (values) => {
-                console.log("values", values);
                 await setCookie(values[COOKIE_KEY]);
 
                 revalidate();
