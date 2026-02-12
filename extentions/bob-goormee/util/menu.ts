@@ -1,4 +1,3 @@
-
 import { DailyMenu, dayOfWeek, mealType, Menu, WeeklyMenu } from "../types";
 
 // 필터링된 주간 메뉴 데이터를 생성하는 함수
@@ -36,4 +35,17 @@ export const processWeeklyMenuData = (data: WeeklyMenu): WeeklyMenu => {
   };
 };
 
+export function findSideFromSharedCorner(menu: Menu, dayMenus: Menu[]): string | null {
+  if (menu.side) return menu.side;
 
+  const cornerMatch = menu.name.match(/([A-Z](?:\s*,\s*[A-Z])*)\s*코너/);
+  if (!cornerMatch) return null;
+
+  const corners = cornerMatch[1].split(/\s*,\s*/);
+  for (const corner of corners) {
+    const found = dayMenus.find((m) => m.corner === `${corner}코너` && m.side !== null);
+    if (found) return found.side;
+  }
+
+  return null;
+}

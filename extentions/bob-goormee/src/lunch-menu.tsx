@@ -5,7 +5,7 @@ import { usePromise } from "@raycast/utils";
 
 import { isValidCache, cachingData, getCachedData } from "../util/cache";
 import { getWeekDays } from "../util/date";
-import { processWeeklyMenuData } from "../util/menu";
+import { findSideFromSharedCorner, processWeeklyMenuData } from "../util/menu";
 
 import { CACHE_KEY, Menu, WeeklyMenu, dayOfWeekDescriptions } from "../types";
 
@@ -78,7 +78,15 @@ function MenuList() {
                     <ActionPanel>
                       <Action
                         title="메뉴 상세"
-                        onAction={() => push(<SideMenu day={`${dayOfWeekDescriptions[day]}요일`} menu={menu} />)}
+                        onAction={() =>
+                          push(
+                            <SideMenu
+                              day={`${dayOfWeekDescriptions[day]}요일`}
+                              menu={menu}
+                              dayMenus={data.data[day]["2"]}
+                            />,
+                          )
+                        }
                       />
                     </ActionPanel>
                   }
@@ -91,8 +99,10 @@ function MenuList() {
   );
 }
 
-function SideMenu({ day, menu }: { day: string; menu: Menu }) {
+function SideMenu({ day, menu, dayMenus }: { day: string; menu: Menu; dayMenus: Menu[] }) {
   const { pop } = useNavigation();
+
+  const side = findSideFromSharedCorner(menu, dayMenus);
 
   const markdown = `
   ![${menu.name}](${menu.thumbnailUrl})
@@ -108,8 +118,8 @@ function SideMenu({ day, menu }: { day: string; menu: Menu }) {
           <Detail.Metadata.Separator />
           <Detail.Metadata.Label title={"🥄 메인 메뉴"} text={{ value: menu.name, color: Color.PrimaryText }} />
           <Detail.Metadata.TagList title="🍴 사이드 메뉴">
-            {menu.side.split(",").map((side, idx) => (
-              <Detail.Metadata.TagList.Item key={idx} text={side} />
+            {(side ?? "없음").split(",").map((s, idx) => (
+              <Detail.Metadata.TagList.Item key={idx} text={s} />
             ))}
           </Detail.Metadata.TagList>
           <Detail.Metadata.Separator />

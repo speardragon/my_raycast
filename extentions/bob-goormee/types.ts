@@ -23,7 +23,7 @@ export const mealTypeDescriptions: { [key in mealType]: string } = {
 export interface Menu {
   mealIdx: number;
   name: string;
-  side: string;
+  side: string | null;
   kcal: number;
   thumbnailUrl: string;
   corner: string;
